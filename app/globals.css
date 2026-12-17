@@ -1,0 +1,143 @@
+@import "tailwindcss";
+
+/* Design tokens: each one becomes a Tailwind class, e.g. bg-maroon, text-h2, px-page */
+@theme {
+  --breakpoint-*: initial;
+  --breakpoint-sm: 37.5625rem;   /* 601px  tablet */
+  --breakpoint-md: 56.3125rem;   /* 901px  laptop: each section fits one screen */
+  --breakpoint-lg: 68.8125rem;   /* 1101px wide laptop */
+  --breakpoint-nav: 83.8125rem;  /* 1341px full menu */
+
+  --color-*: initial;
+  --color-white: #fff;
+  --color-black: #000;
+  --color-cream: #f8f3ea;
+  --color-cream-2: #efe6d6;
+  --color-paper: #fffcf6;
+  --color-ink: #241e17;
+  --color-ink-soft: #5f5446;
+  --color-stone: #4b433d;
+  --color-line: rgb(31 26 23 / .14);
+  --color-maroon: #7a5530;
+  --color-maroon-2: #5a3e22;
+  --color-sage: #e2c9a0;
+  --color-sage-2: #f2e6d2;
+  --color-forest: #2f2a20;
+  --color-forest-2: #221e16;
+  --color-night: #1c1812;
+  --color-hero: #141c18;
+  --color-viewer: #1a1610;
+  --color-muted: #6b6259;
+  --color-alert: #a3321e;
+
+  --font-serif: var(--font-cormorant), Georgia, serif;
+  --font-sans: var(--font-jost), system-ui, sans-serif;
+
+  --text-h2: clamp(36px, 3.4vw + 23px, 78px);
+  --text-h2--line-height: 1.06;
+  --text-card: clamp(22px, .7vw + 18.5px, 31px);
+  --text-card--line-height: 1.15;
+  --text-body: clamp(17px, .35vw + 15.5px, 20px);
+  --text-body--line-height: 1.6;
+  --text-small: 15px;
+  --text-small--line-height: 1.5;
+  --text-label: 12.5px;
+  --text-label--line-height: 1.4;
+
+  --spacing-page: clamp(20px, 5vw, 80px);
+  --spacing-section: 56px;
+  --spacing-header: 72px;
+
+  --ease-soft: cubic-bezier(.2, .7, .2, 1);
+  --ease-open: cubic-bezier(.6, 0, .2, 1);
+  --animate-rise: rise .45s cubic-bezier(.2, .8, .2, 1);
+  @keyframes rise { from { opacity: 0; transform: translateY(26px) } }
+}
+
+@layer base {
+  /* one screen less the header: laptop sections are sized from this */
+  :root { --vh: calc(100svh - 84px) }
+  @media (width >= 37.5625rem) {
+    :root {
+      --text-small: 15.5px;
+      --text-label: 13px;
+      --spacing-section: clamp(64px, 8vw, 116px);
+      --spacing-header: 84px;
+    }
+  }
+  @media (width >= 56.3125rem) {
+    :root {
+      --text-h2: clamp(34px, min(4.4vw, 6.4svh), 72px);
+      --spacing-section: clamp(44px, 7svh, 92px);
+    }
+  }
+  /* very wide screens: keep the content in a comfortable width */
+  @media (width >= 1700px) {
+    :root { --spacing-page: max(90px, calc((100vw - 1640px) / 2)) }
+  }
+
+  html { scroll-padding-top: var(--spacing-header); -webkit-text-size-adjust: 100%; text-size-adjust: 100% }
+  body { @apply overflow-x-hidden bg-cream font-sans text-body font-light text-ink antialiased }
+  h1, h2, h3, b { font-variant-numeric: lining-nums }
+  h1, h2, h3 { text-wrap: balance }
+  p { text-wrap: pretty }
+  button { cursor: pointer }
+  :focus-visible { outline: 2px solid var(--color-maroon); outline-offset: 3px }
+  dialog::backdrop { background: rgb(14 22 17 / .72); backdrop-filter: blur(5px) }
+  @media (prefers-reduced-motion: reduce) {
+    *, ::before, ::after { animation: none !important; transition: none !important }
+  }
+}
+
+/* thin serif headings with even numerals */
+@utility display {
+  font-family: var(--font-serif);
+  font-weight: 300;
+  line-height: 1.02;
+  letter-spacing: -.01em;
+  font-variant-numeric: lining-nums;
+}
+/* light sans numbers: Jost 300 with lining figures */
+@utility num {
+  font-family: var(--font-sans);
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -.01em;
+  font-feature-settings: "lnum" 1;
+}
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none }
+}
+@utility select-arrow {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' fill='none' stroke='%231F1A17' stroke-width='1.6'%3E%3Cpath d='M1 1.5l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 2px center;
+}
+/* soft leaf shadow behind the footer */
+@utility leaf-shadow {
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: url(/images/leaf-shadow-800.avif) right top / cover;
+    opacity: .2;
+    pointer-events: none;
+  }
+}
+/* EMI sliders: a thin track filled up to --p, a cream knob with a bronze ring */
+@utility range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  margin: 0;
+  border-radius: 4px;
+  outline: none;
+  cursor: pointer;
+  background: linear-gradient(90deg, var(--color-sage) var(--p, 50%), rgb(255 255 255 / .25) var(--p, 50%));
+  &::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%; background: var(--color-cream); border: 5px solid var(--color-maroon); box-shadow: 0 2px 8px rgb(0 0 0 / .25) }
+  &::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--color-cream); border: 5px solid var(--color-maroon) }
+  &:focus-visible { outline: 2px solid var(--color-sage); outline-offset: 6px }
+}
